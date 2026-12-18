@@ -1,1 +1,237 @@
 
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Neemia Café</title>
+<style>
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  background: #eee7dc;
+  color: #493426;
+  font-family: system-ui, sans-serif;
+  min-height: 100vh;
+  display: grid;
+  place-items: center;
+  padding: 20px;
+}
+main {
+  width: 100%;
+  max-width: 500px;
+  background: #fffaf2;
+  padding: 40px 24px;
+  border-radius: 24px;
+  text-align: center;
+  box-shadow: 0 12px 40px #49342620;
+}
+.brand {
+  letter-spacing: 5px;
+  font-size: 13px;
+}
+h1 {
+  font: 36px Georgia, serif;
+}
+#verse {
+  font: bold 38px Georgia, serif;
+  margin: 45px 0;
+}
+button {
+  width: 100%;
+  padding: 18px;
+  margin: 6px 0;
+  border: none;
+  border-radius: 12px;
+  background: #493426;
+  color: white;
+  font-size: 17px;
+  cursor: pointer;
+}
+.secondary {
+  background: #e9dfd0;
+  color: #493426;
+}
+footer {
+  margin-top: 30px;
+  font-size: 13px;
+}
+#counter {
+  font-size: 13px;
+  opacity: .7;
+}
+</style>
+</head>
+<body>
+<main>
+<div class="brand">NEEMIA CAFÉ</div>
+<h1>Un verset pentru tine</h1>
+<p>O cafea. Un cuvânt de încurajare.</p>
+
+<div id="verse">Bine ai venit!</div>
+
+<button onclick="generate()">
+Generează un verset
+</button>
+
+<button class="secondary" onclick="copyVerse()">
+Copiază referința
+</button>
+
+<p id="counter"></p>
+
+<button class="secondary" onclick="resetList()">
+Resetează lista
+</button>
+
+<footer>Psalmul 34:8</footer>
+</main>
+
+<script>
+const verses = [
+"Numeri 6:24-26",
+"Psalmul 4:8",
+"Psalmul 9:9-10",
+"Psalmul 16:11",
+"Psalmul 23:1",
+"Psalmul 23:4",
+"Psalmul 27:1",
+"Psalmul 27:14",
+"Psalmul 28:7",
+"Psalmul 30:5",
+"Psalmul 31:24",
+"Psalmul 34:8",
+"Psalmul 34:18",
+"Psalmul 37:5",
+"Psalmul 46:1",
+"Psalmul 55:22",
+"Psalmul 56:3",
+"Psalmul 62:5-6",
+"Psalmul 73:26",
+"Psalmul 86:5",
+"Psalmul 94:19",
+"Psalmul 100:5",
+"Psalmul 103:8",
+"Psalmul 107:1",
+"Psalmul 118:24",
+"Psalmul 119:105",
+"Psalmul 121:1-2",
+"Psalmul 139:14",
+"Psalmul 145:18",
+"Psalmul 147:3",
+"Proverbe 3:5-6",
+"Proverbe 12:25",
+"Proverbe 17:22",
+"Isaia 26:3-4",
+"Isaia 40:29",
+"Isaia 40:31",
+"Isaia 41:10",
+"Plângerile 3:22-23",
+"Naum 1:7",
+"Matei 5:4",
+"Matei 6:26",
+"Matei 11:28-30",
+"Ioan 3:16",
+"Ioan 8:12",
+"Ioan 14:27",
+"Ioan 16:33",
+"Romani 5:8",
+"Romani 8:38-39",
+"Romani 12:12",
+"Romani 15:13",
+"1 Corinteni 13:13",
+"2 Corinteni 1:3-4",
+"Galateni 6:9",
+"Efeseni 4:32",
+"Filipeni 4:6-7",
+"Filipeni 4:8",
+"1 Tesaloniceni 5:11",
+"1 Tesaloniceni 5:16-18",
+"2 Tesaloniceni 3:16",
+"2 Timotei 1:7",
+"Evrei 13:8",
+"Iacov 1:5",
+"1 Petru 5:7",
+"1 Ioan 3:1",
+"1 Ioan 4:19",
+"Apocalipsa 21:4"
+];
+
+let used = [];
+let current = "";
+
+try {
+  used = JSON.parse(
+    localStorage.getItem("neemiaUsed") || "[]"
+  ).filter(v => verses.includes(v));
+} catch(e) {
+  used = [];
+}
+
+function updateCounter() {
+  document.getElementById("counter").textContent =
+    used.length + " / " + verses.length +
+    " referințe utilizate";
+}
+
+function save() {
+  try {
+    localStorage.setItem(
+      "neemiaUsed", JSON.stringify(used)
+    );
+  } catch(e) {}
+}
+
+function generate() {
+  const available = verses.filter(
+    v => !used.includes(v)
+  );
+
+  if (available.length === 0) {
+    alert("Ai utilizat toate versetele. Resetează lista.");
+    return;
+  }
+
+  current = available[
+    Math.floor(Math.random() * available.length)
+  ];
+
+  used.push(current);
+  document.getElementById("verse").textContent = current;
+
+  save();
+  updateCounter();
+}
+
+async function copyVerse() {
+  if (!current) return;
+
+  try {
+    await navigator.clipboard.writeText(current);
+    document.getElementById("counter").textContent =
+      "Referință copiată!";
+  } catch(e) {
+    alert(current);
+  }
+}
+
+function resetList() {
+  if (!confirm("Vrei să resetezi lista?")) return;
+  used = [];
+  current = "";
+  save();
+  updateCounter();
+  document.getElementById("verse").textContent =
+    "Bine ai venit!";
+}
+
+if (used.length) {
+  current = used[used.length - 1];
+  document.getElementById("verse").textContent = current;
+}
+
+updateCounter();
+</script>
+</body>
+</html>
+
